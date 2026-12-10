@@ -32,7 +32,18 @@ python -m http.server 8000  # 或者起个本地服务器，访问 http://localh
 ## 目录
 
 ```
-index.html   # 全部内容
+index.html        # 页面与全部逻辑
+audio/*.mp3       # 每个单词一段发音（en-US 神经语音）
+```
+
+## 发音
+
+优先播放 `audio/<单词>.mp3`，任何浏览器都能放。若该单词没有对应音频，退回浏览器 `speechSynthesis` 朗读；两者都不可用时会在卡片下方给出提示。
+
+新增单词时，把音频放进 `audio/` 并按单词命名即可：
+
+```bash
+python -m edge_tts --voice en-US-AriaNeural --rate=-10% --text "word." --write-media audio/word.mp3
 ```
 
 ## 许可
