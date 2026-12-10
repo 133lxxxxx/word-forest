@@ -9,7 +9,7 @@ function pickVoice(){try{let vs=speechSynthesis.getVoices()||[];enVoice=vs.find(
 if('speechSynthesis' in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 ['touchstart','pointerdown','click'].forEach(function(ev){document.addEventListener(ev,function unlock(){if(voicePrimed)return;voicePrimed=true;try{let u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{once:true,passive:true})})}
 function say(w){try{
-if(!('speechSynthesis' in window)){return}
+if(!('speechSynthesis' in window)){let n=document.getElementById('note');if(n)n.textContent='这个浏览器不支持语音朗读，换 Safari 或 Chrome 打开试试';return}
 speechSynthesis.cancel();if(speechSynthesis.paused){speechSynthesis.resume()}
 let u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;if(enVoice){u.voice=enVoice}
 speechSynthesis.speak(u)}catch(e){}} function open(){document.querySelector('#modal').classList.add('show')}function closeModal(){document.querySelector('#modal').classList.remove('show')}function startLevel(n){current=n;open();if(n===1){queue=data.map((_,i)=>i).sort(()=>Math.random()-.5);idx=0;attempt={};document.querySelector('#modalTitle').textContent='单词卡速记';showCard()}else if(n===2){idx=0;document.querySelector('#modalTitle').textContent='看词义补全单词';showFill()}else if(n===3){document.querySelector('#modalTitle').textContent='语法介绍';showLesson()}else openGrammar()}
