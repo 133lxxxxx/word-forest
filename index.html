@@ -47,7 +47,7 @@ let S=(function(){
   return s;
  }catch(e){return defState()}
 })();
-let curKind='',queue=[],qIdx=0,fillIdx=0,gIdx=0,skipShown=false;
+let curKind='',queue=[],qIdx=0,fillIdx=0,gIdx=0,skipShown=false,fillTries=0,stageToken=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function todayKey(){return new Date().toLocaleDateString('en-CA')}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -158,6 +158,7 @@ function dismissSkip(){const b=document.getElementById('skipbar');if(b)b.style.d
 /* ===== 关卡启动 ===== */
 function startGQ(){const i=stages().findIndex(function(s){return s.k==='gq'});startStage(i<0?0:i)}
 function startStage(i){
+ stageToken++;fillTries=0;
  S.stage=i;S.hearts=MAXH;S.points=0;skipShown=false;save();renderHearts();
  curKind=stages()[i].k;
  const bar=document.getElementById('skipbar');if(bar)bar.style.display='none';
@@ -194,19 +195,26 @@ function renderCard(){
 }
 function pickCard(btn,ans){
  const w=queue[qIdx],d=WMAP[w],bs=[].slice.call(document.querySelectorAll('.choice'));
+ const nx=document.getElementById('next');
  if(ans===d.m){
   bs.forEach(function(b){b.disabled=true});
   btn.classList.add('correct');
   bump(w,true);S.points++;save();renderHearts();offerSkip();
   note('答对了！');
-  document.querySelector('#next').disabled=false;
+  if(nx)nx.disabled=false;
  }else{
-  btn.classList.add('wrong');
   bs.forEach(function(b){b.disabled=true});
-  bs.filter(function(b){return b.textContent===d.m}).forEach(function(b){b.classList.add('correct')});
+  btn.classList.add('wrong');
   bump(w,false);addWrong(w);save();renderWrong();
-  note('答错了，'+w+' 记进错题本了');
+  note('答错了，扣一颗心 —— 再试一次');
   heartLost();
+  if(S.hearts>0){
+   setTimeout(function(){
+    var cur=[].slice.call(document.querySelectorAll('.choice'));
+    if(!cur.length)return;
+    cur.forEach(function(b){b.disabled=false;b.classList.remove('wrong')});
+   },700);
+  }
  }
 }
 function cardNext(){qIdx++;renderCard()}
@@ -216,6 +224,7 @@ function renderFill(){
  const L=wordsForDay();
  if(fillIdx>=L.length){finishStage();return}
  const d=L[fillIdx];
+ fillTries=0;
  document.querySelector('#bar').style.width=(fillIdx/L.length*100)+'%';
  document.querySelector('#modalTitle').textContent='看词义补全单词 · 第 '+S.day+' 天';
  const mask=d.w.split('').map(function(c,i){return i===Math.floor(d.w.length/2)?'_':c}).join('');
@@ -224,13 +233,14 @@ function renderFill(){
 }
 function checkFill(){
  const L=wordsForDay(),d=L[fillIdx],el=document.getElementById('fill'),v=(el?el.value:'').trim().toLowerCase();
+ const token=stageToken;
  if(v===d.w){
   note('正确！');say(d.w);
   bump(d.w,true);S.points++;save();renderHearts();offerSkip();
-  setTimeout(function(){fillIdx++;renderFill()},800);
+  setTimeout(function(){if(token!==stageToken)return;fillIdx++;renderFill()},800);
  }else{
-  note('再试一次 —— 听一听再拼');
   bump(d.w,false);addWrong(d.w);save();renderWrong();
+  note('答错了，扣一颗心 —— 听一听再拼');
   heartLost();
  }
 }
@@ -274,7 +284,7 @@ function pickGQ(i,b){
   playAns(gIdx+1);
  }else{
   b.style.background='#fff0e8';
-  note('再想想 —— 注意句中的时间标志词。');
+  note('答错了，扣一颗心 —— 注意句中的时间标志词。');
   setTimeout(function(){b.style.background=''},900);
   heartLost();
  }
