@@ -18,6 +18,11 @@
 .skipbar span{display:block;margin-bottom:10px;color:#8a6d3b;font-weight:700}
 .skipbar .go{margin-right:8px}
 .hint{color:#a08a63}
+.picpop{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:14vh;pointer-events:none;z-index:30;opacity:0;transition:opacity .18s}
+.picpop.on{opacity:1}
+.picpop img{width:148px;max-width:38vw;height:auto;display:block;filter:drop-shadow(0 12px 26px rgba(20,40,30,.22))}
+.picpop.on img{animation:wpop .42s cubic-bezier(.2,1.5,.45,1) both}
+@keyframes wpop{0%{transform:scale(.45) rotate(-8deg);opacity:0}55%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 </style></head><body><div class="app"><header class="top"><div class="brand"><div class="logo">词</div>词语森林</div><div class="hps"><span id="hearts"></span><span class="pts" id="points">0/10 分</span></div><div class="streak">🔥 连续打卡 <b id="streak">0 天</b></div></header><section class="hero"><div><div class="eyebrow">YOUR DAILY WORD QUEST</div><h1>每天一点点，<br>词汇大冒险。</h1><p>闯关失败没有惩罚，从当前关卡重新开始就好。</p></div><div class="daily"><small>第 <b id="dayNo">1</b> 天 · 今日进度</small><strong id="today">0 / 1 天</strong></div></section><main class="layout"><section class="panel"><div class="panelhead"><h2>今日闯关路线</h2><span class="tag">第 <span id="levelNo">1</span> 关进行中</span></div><div class="levels" id="levels"></div></section><aside class="right"><section class="panel"><div class="panelhead"><h2>每日打卡</h2><span class="tag">本周</span></div><div class="progress"><div class="ring"><span id="percent">0%</span></div><p><b id="days">0 天</b><br>坚持学习，点亮你的词汇森林</p></div><div class="week" id="week"></div></section><section class="grammar"><div class="panelhead"><h2>语法小课堂</h2><span class="tag">轻松练习</span></div><p>用短小的讲解和练习，巩固今天遇到的语法点。</p><button onclick="startGQ()">开始语法练习　→</button></section><section class="panel"><div class="panelhead"><h2>错题本</h2><span class="tag" id="wrongCount">0 词</span></div><div class="wlist" id="wrongList"><p class="muted">还没有错词，继续保持。</p></div><div style="margin-top:10px"><button class="go ghost" onclick="clearWrong()">清空错题本</button></div></section><section class="panel"><div class="panelhead"><h2>存档</h2><span class="tag">本地</span></div><div class="saverow"><button class="go" onclick="exportSave()">导出存档</button><button class="go ghost" onclick="document.getElementById('imp').click()">导入存档</button><button class="go ghost" onclick="resetAll()">重置</button></div><input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importSave(this)"><p class="muted" style="margin-top:10px">进度存在本机浏览器里，换设备用导出/导入搬过去。</p></section></aside></main></div><div class="modal" id="modal"><div class="box"><div class="boxhead"><h2 id="modalTitle">单词卡速记</h2><button class="close" onclick="closeModal()">×</button></div><div class="meter"><div id="bar"></div></div><div id="content"></div><div class="skipbar" id="skipbar"></div></div></div><script>
 /* ===== 词库：英语 B 级 + 高中 3500（5 天 × 10 词） ===== */
 const DAYS=[[{"w":"curious","p":"/ˈkjʊriəs/","m":"好奇的"},{"w":"journey","p":"/ˈdʒɜːrni/","m":"旅行"},{"w":"gentle","p":"/ˈdʒentl/","m":"温和的"},{"w":"discover","p":"/dɪˈskʌvər/","m":"发现"},{"w":"improve","p":"/ɪmˈpruːv/","m":"改善；提高"},{"w":"achieve","p":"/əˈtʃiːv/","m":"实现；达到"},{"w":"brave","p":"/breɪv/","m":"勇敢的"},{"w":"culture","p":"/ˈkʌltʃər/","m":"文化"},{"w":"environment","p":"/ɪnˈvaɪrənmənt/","m":"环境"},{"w":"succeed","p":"/səkˈsiːd/","m":"成功"}],[{"w":"accept","p":"/əkˈsept/","m":"接受"},{"w":"advice","p":"/ədˈvaɪs/","m":"建议"},{"w":"agree","p":"/əˈɡriː/","m":"同意"},{"w":"allow","p":"/əˈlaʊ/","m":"允许"},{"w":"ancient","p":"/ˈeɪnʃənt/","m":"古代的"},{"w":"appear","p":"/əˈpɪr/","m":"出现"},{"w":"arrive","p":"/əˈraɪv/","m":"到达"},{"w":"attend","p":"/əˈtend/","m":"出席"},{"w":"avoid","p":"/əˈvɔɪd/","m":"避免"},{"w":"balance","p":"/ˈbæləns/","m":"平衡"}],[{"w":"believe","p":"/bɪˈliːv/","m":"相信"},{"w":"borrow","p":"/ˈbɑːroʊ/","m":"借入"},{"w":"breathe","p":"/briːð/","m":"呼吸"},{"w":"celebrate","p":"/ˈselɪbreɪt/","m":"庆祝"},{"w":"challenge","p":"/ˈtʃælɪndʒ/","m":"挑战"},{"w":"choose","p":"/tʃuːz/","m":"选择"},{"w":"climate","p":"/ˈklaɪmət/","m":"气候"},{"w":"comfort","p":"/ˈkʌmfərt/","m":"安慰"},{"w":"compare","p":"/kəmˈper/","m":"比较"},{"w":"complete","p":"/kəmˈpliːt/","m":"完整的"}],[{"w":"consider","p":"/kənˈsɪdər/","m":"考虑"},{"w":"continue","p":"/kənˈtɪnjuː/","m":"继续"},{"w":"courage","p":"/ˈkɜːrɪdʒ/","m":"勇气"},{"w":"create","p":"/kriˈeɪt/","m":"创造"},{"w":"decide","p":"/dɪˈsaɪd/","m":"决定"},{"w":"describe","p":"/dɪˈskraɪb/","m":"描述"},{"w":"develop","p":"/dɪˈveləp/","m":"发展"},{"w":"discuss","p":"/dɪˈskʌs/","m":"讨论"},{"w":"encourage","p":"/ɪnˈkɜːrɪdʒ/","m":"鼓励"},{"w":"energy","p":"/ˈenərdʒi/","m":"精力"}],[{"w":"examine","p":"/ɪɡˈzæmɪn/","m":"检查"},{"w":"expect","p":"/ɪkˈspekt/","m":"预期"},{"w":"explain","p":"/ɪkˈspleɪn/","m":"解释"},{"w":"express","p":"/ɪkˈspres/","m":"表达"},{"w":"famous","p":"/ˈfeɪməs/","m":"著名的"},{"w":"forgive","p":"/fərˈɡɪv/","m":"原谅"},{"w":"future","p":"/ˈfjuːtʃər/","m":"未来"},{"w":"gather","p":"/ˈɡæðər/","m":"聚集"},{"w":"honest","p":"/ˈɑːnɪst/","m":"诚实的"},{"w":"imagine","p":"/ɪˈmædʒɪn/","m":"想象"}]];
@@ -79,6 +84,23 @@ function play(src,txt){
 function say(w){play('audio/'+w+'.mp3',w)}
 function playOpts(n){const it=GQ[n-1];play('audio/gq'+n+'_opts.mp3',it.o.join('. '))}
 function playAns(n){const it=GQ[n-1];play('audio/gq'+n+'_ans.mp3',it.ans)}
+
+/* ===== 答对/答错随机弹一张图 ===== */
+const WPICS=['img/wrong1.webp','img/wrong2.webp','img/wrong3.webp','img/wrong4.webp','img/wrong5.webp'];
+const RPICS=['img/right1.webp','img/right2.webp','img/right3.webp','img/right4.webp'];
+let picTimer=null;
+function popPic(list,ms){
+ try{
+  let el=document.getElementById('picpop');
+  if(!el){el=document.createElement('div');el.id='picpop';el.className='picpop';document.body.appendChild(el)}
+  el.innerHTML='<img src="'+list[Math.floor(Math.random()*list.length)]+'" alt="">';
+  el.classList.add('on');
+  clearTimeout(picTimer);
+  picTimer=setTimeout(function(){el.classList.remove('on')},ms||1400);
+ }catch(e){}
+}
+function showWrongPic(){popPic(WPICS,1500)}
+function showRightPic(){popPic(RPICS,1100)}
 
 /* ===== 统计 ===== */
 function wrongWords(){return Object.keys(S.wrong).filter(function(w){return S.wrong[w].n>0})}
@@ -200,14 +222,14 @@ function pickCard(btn,ans){
   bs.forEach(function(b){b.disabled=true});
   btn.classList.add('correct');
   bump(w,true);S.points++;save();renderHearts();offerSkip();
-  note('答对了！');
+  note('答对了！');showRightPic();
   if(nx)nx.disabled=false;
  }else{
   bs.forEach(function(b){b.disabled=true});
   btn.classList.add('wrong');
   bump(w,false);addWrong(w);save();renderWrong();
   note('答错了，扣一颗心 —— 再试一次');
-  heartLost();
+  heartLost();showWrongPic();
   if(S.hearts>0){
    setTimeout(function(){
     var cur=[].slice.call(document.querySelectorAll('.choice'));
@@ -235,13 +257,13 @@ function checkFill(){
  const L=wordsForDay(),d=L[fillIdx],el=document.getElementById('fill'),v=(el?el.value:'').trim().toLowerCase();
  const token=stageToken;
  if(v===d.w){
-  note('正确！');say(d.w);
+  note('正确！');say(d.w);showRightPic();
   bump(d.w,true);S.points++;save();renderHearts();offerSkip();
   setTimeout(function(){if(token!==stageToken)return;fillIdx++;renderFill()},800);
  }else{
   bump(d.w,false);addWrong(d.w);save();renderWrong();
   note('答错了，扣一颗心 —— 听一听再拼');
-  heartLost();
+  heartLost();showWrongPic();
  }
 }
 
@@ -278,7 +300,7 @@ function pickGQ(i,b){
  if(i===it.a){
   [].slice.call(document.querySelectorAll('.options button')).forEach(function(x){x.disabled=true});
   b.style.background='#e8f4eb';
-  note('✓ 答对了！'+it.why);
+  note('✓ 答对了！'+it.why);showRightPic();
   S.points++;save();renderHearts();offerSkip();
   document.querySelector('#gNext').disabled=false;
   playAns(gIdx+1);
@@ -286,7 +308,7 @@ function pickGQ(i,b){
   b.style.background='#fff0e8';
   note('答错了，扣一颗心 —— 注意句中的时间标志词。');
   setTimeout(function(){b.style.background=''},900);
-  heartLost();
+  heartLost();showWrongPic();
  }
 }
 function nextGQ(){if(gIdx+1<GQ.length){gIdx++;renderGQ()}else{finishStage()}}

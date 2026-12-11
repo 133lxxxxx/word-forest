@@ -39,6 +39,8 @@ python -m http.server 8000  # 或者起个本地服务器，访问 http://localh
 ```
 index.html        # 页面与全部逻辑
 audio/*.mp3       # 单词发音（50 个）+ 语法题朗读（gq{n}_opts / gq{n}_ans）
+img/wrong*.webp   # 答错时随机弹的表情（5 张）
+img/right*.webp   # 答对时随机弹的表情（4 张）
 ```
 
 ## 发音
