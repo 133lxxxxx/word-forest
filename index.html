@@ -9,7 +9,7 @@
 .wrow b{color:#87938c;font-weight:600}
 .wrow.red{background:#fdeeea;color:#c2402a}
 .wrow.red b{color:#c2402a}
-.wlist{max-height:230px;overflow-y:auto}
+.wlist{max-height:300px;overflow-y:auto}
 .muted{color:#788780;font-size:13px;margin:6px 0}
 .saverow{display:flex;gap:8px;flex-wrap:wrap}
 .go.ghost{background:#f1f2ec;color:#276b54}
@@ -18,6 +18,14 @@
 .skipbar span{display:block;margin-bottom:10px;color:#8a6d3b;font-weight:700}
 .skipbar .go{margin-right:8px}
 .hint{color:#a08a63}
+.shake{animation:shk .42s ease}
+@keyframes shk{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+.wrow{flex-direction:column;align-items:stretch;cursor:pointer}
+.wtop{display:flex;justify-content:space-between;align-items:center}
+.wsub{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:#7d8c84}
+.wsub .phon{color:#9aa8a0}
+.wsub .spk{margin-left:auto;font-size:13px}
+.fhint{min-height:20px;margin-top:6px;font-size:14px;color:#8a6d3b}
 .picpop{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:14vh;pointer-events:none;z-index:30;opacity:0;transition:opacity .18s}
 .picpop.on{opacity:1}
 .picpop img{width:148px;max-width:38vw;height:auto;display:block;filter:drop-shadow(0 12px 26px rgba(20,40,30,.22))}
@@ -112,7 +120,7 @@ function bump(w,ok){S.cards[w]=S.cards[w]||{right:0,wrong:0};if(ok)S.cards[w].ri
 function stages(){
  const L=[];
  if(S.force&&wrongWords().length)L.push({k:'force',t:'错题强制复习',d:'先把之前错的词过一遍'});
- L.push({k:'card',t:'单词卡速记',d:'每词答对 5 次，巩固记忆'});
+ L.push({k:'card',t:'单词卡速记',d:'每词答对 3 次，巩固记忆'});
  L.push({k:'fill',t:'看词义补全单词',d:'听发音，补全拼写'});
  L.push({k:'lesson',t:'语法介绍',d:'一般现在时与现在进行时'});
  L.push({k:'gq',t:'语法练习',d:'6 道题，检验语法理解'});
@@ -132,7 +140,13 @@ function renderWrong(){
  const c=document.querySelector('#wrongCount');if(c)c.textContent=ws.length+' 词';
  const el=document.querySelector('#wrongList');if(!el)return;
  if(!ws.length){el.innerHTML='<p class="muted">还没有错词，继续保持。</p>';return}
- el.innerHTML=ws.map(function(w){const n=S.wrong[w].n;return '<div class="wrow'+(n>3?' red':'')+'"><span>'+w+'</span><b>'+n+' 次</b></div>'}).join('');
+ el.innerHTML=ws.map(function(w){
+  const n=S.wrong[w].n,d=WMAP[w]||{p:'',m:''};
+  return '<div class="wrow'+(n>3?' red':'')+'" onclick="say(\''+w+'\')">'
+   +'<div class="wtop"><span>'+w+'</span><b>'+n+' 次</b></div>'
+   +'<div class="wsub">'+(d.p?'<span class="phon">'+d.p+'</span>':'')+'<span>'+d.m+'</span><span class="spk">🔊</span></div>'
+   +'</div>';
+ }).join('')+'<p class="muted" style="margin-top:8px">点任意单词可听发音</p>';
 }
 function render(){
  const L=stages(),allDone=S.stage>=L.length;
@@ -172,6 +186,13 @@ function heartGain(){
  S.hearts++;save();renderHearts();
  return true;
 }
+function wrongFeedback(){
+ try{if(navigator.vibrate)navigator.vibrate([70,45,70])}catch(e){}
+ try{
+  const c=document.getElementById('content');
+  if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}
+ }catch(e){}
+}
 function offerSkip(){
  if(S.points<SKIPP||skipShown)return;
  skipShown=true;
@@ -196,7 +217,7 @@ function startStage(i){
 }
 function buildQueue(k){
  queue=[];qIdx=0;
- if(k==='card'){wordsForDay().forEach(function(w){for(let i=0;i<5;i++)queue.push(w.w)})}
+ if(k==='card'){wordsForDay().forEach(function(w){for(let i=0;i<3;i++)queue.push(w.w)})}
  else{
   wrongWords().forEach(function(w){for(let i=0;i<5;i++)queue.push(w)});
   rightWords().forEach(function(w){for(let i=0;i<3;i++)queue.push(w)});
@@ -236,7 +257,7 @@ function pickCard(btn,ans){
   btn.classList.add('wrong');
   bump(w,false);addWrong(w);save();renderWrong();
   note('答错了，扣一颗心 —— 再试一次');
-  heartLost();showWrongPic();
+  heartLost();showWrongPic();wrongFeedback();
   if(S.hearts>0){
    setTimeout(function(){
     var cur=[].slice.call(document.querySelectorAll('.choice'));
@@ -256,8 +277,9 @@ function renderFill(){
  fillTries=0;
  document.querySelector('#bar').style.width=(fillIdx/L.length*100)+'%';
  document.querySelector('#modalTitle').textContent='看词义补全单词 · 第 '+S.day+' 天';
- const mask=d.w.split('').map(function(c,i){return i===Math.floor(d.w.length/2)?'_':c}).join('');
- document.querySelector('#content').innerHTML='<div class="card"><div class="prompt">看中文，补全单词（可以听发音）</div><div style="font-size:18px">'+d.m+'</div><button class="sound" onclick="say(\''+d.w+'\')">🔊　听发音</button><div class="blank">'+mask+'</div><input class="input" id="fill" placeholder="输入完整单词" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key===\'Enter\')checkFill()"><div class="note" id="note"></div></div><div class="foot"><span>'+(fillIdx+1)+' / '+L.length+'</span><button class="next" onclick="checkFill()">提交答案</button></div>';
+ const pos=Math.floor(Math.random()*d.w.length);
+ const mask=d.w.split('').map(function(c,i){return i===pos?'_':c}).join('');
+ document.querySelector('#content').innerHTML='<div class="card"><div class="prompt">看中文，补全单词（可以听发音）</div><div style="font-size:18px">'+d.m+'</div><button class="sound" onclick="say(\''+d.w+'\')">🔊　听发音</button><div class="blank">'+mask+'</div><div class="fhint" id="fhint"></div><input class="input" id="fill" placeholder="输入完整单词" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key===\'Enter\')checkFill()"><div class="note" id="note"></div></div><div class="foot"><span>'+(fillIdx+1)+' / '+L.length+'</span><button class="next" onclick="checkFill()">提交答案</button></div>';
  setTimeout(function(){const i=document.getElementById('fill');if(i)i.focus()},80);
 }
 function checkFill(){
@@ -271,8 +293,16 @@ function checkFill(){
   if(gained)note('正确！+1 ❤️');
   setTimeout(function(){if(token!==stageToken)return;fillIdx++;renderFill()},800);
  }else{
+  fillTries++;
   bump(d.w,false);addWrong(d.w);save();renderWrong();
-  note('答错了，扣一颗心 —— 听一听再拼');
+  wrongFeedback();
+  if(fillTries>=2){
+   const h=document.getElementById('fhint');
+   if(h)h.innerHTML='<span class="phon">'+d.p+'</span>';
+   note('答错了，扣一颗心 —— 音标给你了，照着拼');
+  }else{
+   note('答错了，扣一颗心 —— 听一听再拼');
+  }
   heartLost();showWrongPic();
  }
 }
@@ -319,7 +349,7 @@ function pickGQ(i,b){
   b.style.background='#fff0e8';
   note('答错了，扣一颗心 —— 注意句中的时间标志词。');
   setTimeout(function(){b.style.background=''},900);
-  heartLost();showWrongPic();
+  heartLost();showWrongPic();wrongFeedback();
  }
 }
 function nextGQ(){if(gIdx+1<GQ.length){gIdx++;renderGQ()}else{finishStage()}}
