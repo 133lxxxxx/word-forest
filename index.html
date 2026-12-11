@@ -167,6 +167,11 @@ function heartLost(){
   setTimeout(function(){startStage(S.stage)},1100);
  }
 }
+function heartGain(){
+ if(S.hearts>=MAXH)return false;
+ S.hearts++;save();renderHearts();
+ return true;
+}
 function offerSkip(){
  if(S.points<SKIPP||skipShown)return;
  skipShown=true;
@@ -221,8 +226,10 @@ function pickCard(btn,ans){
  if(ans===d.m){
   bs.forEach(function(b){b.disabled=true});
   btn.classList.add('correct');
-  bump(w,true);S.points++;save();renderHearts();offerSkip();
-  note('答对了！');showRightPic();
+  bump(w,true);S.points++;save();
+  const gained=heartGain();
+  renderHearts();offerSkip();
+  note('答对了！'+(gained?'（+1 ❤️）':''));showRightPic();
   if(nx)nx.disabled=false;
  }else{
   bs.forEach(function(b){b.disabled=true});
@@ -258,7 +265,10 @@ function checkFill(){
  const token=stageToken;
  if(v===d.w){
   note('正确！');say(d.w);showRightPic();
-  bump(d.w,true);S.points++;save();renderHearts();offerSkip();
+  bump(d.w,true);S.points++;save();
+  const gained=heartGain();
+  renderHearts();offerSkip();
+  if(gained)note('正确！+1 ❤️');
   setTimeout(function(){if(token!==stageToken)return;fillIdx++;renderFill()},800);
  }else{
   bump(d.w,false);addWrong(d.w);save();renderWrong();
@@ -300,7 +310,8 @@ function pickGQ(i,b){
  if(i===it.a){
   [].slice.call(document.querySelectorAll('.options button')).forEach(function(x){x.disabled=true});
   b.style.background='#e8f4eb';
-  note('✓ 答对了！'+it.why);showRightPic();
+  const gained=heartGain();
+  note('✓ 答对了！'+it.why+(gained?'（+1 ❤️）':''));showRightPic();
   S.points++;save();renderHearts();offerSkip();
   document.querySelector('#gNext').disabled=false;
   playAns(gIdx+1);
