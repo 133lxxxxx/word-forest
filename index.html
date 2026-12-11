@@ -18,6 +18,13 @@
 .skipbar span{display:block;margin-bottom:10px;color:#8a6d3b;font-weight:700}
 .skipbar .go{margin-right:8px}
 .hint{color:#a08a63}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+.confetti i{position:absolute;top:-16px;width:9px;height:13px;border-radius:2px;display:block;animation:fall linear forwards}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(105vh) rotate(600deg);opacity:.85}}
+.tipmask{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#13251e55;z-index:40;padding:24px}
+.tipbox{background:#fff;border-radius:22px;padding:26px 24px;max-width:330px;text-align:center;box-shadow:0 18px 60px #10251d33;animation:wpop .3s ease both}
+.tipbox p{margin:0 0 18px;font-size:15px;line-height:1.75;color:#20352e;font-weight:600}
+.tipbox .go{width:100%;padding:12px}
 .shake{animation:shk .42s ease}
 @keyframes shk{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
 .wrow{flex-direction:column;align-items:stretch;cursor:pointer}
@@ -31,7 +38,7 @@
 .picpop img{width:148px;max-width:38vw;height:auto;display:block;filter:drop-shadow(0 12px 26px rgba(20,40,30,.22))}
 .picpop.on img{animation:wpop .42s cubic-bezier(.2,1.5,.45,1) both}
 @keyframes wpop{0%{transform:scale(.45) rotate(-8deg);opacity:0}55%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
-</style></head><body><div class="app"><header class="top"><div class="brand"><div class="logo">词</div>词语森林</div><div class="hps"><span id="hearts"></span><span class="pts" id="points">0/10 分</span></div><div class="streak">🔥 连续打卡 <b id="streak">0 天</b></div></header><section class="hero"><div><div class="eyebrow">YOUR DAILY WORD QUEST</div><h1>每天一点点，<br>词汇大冒险。</h1><p>闯关失败没有惩罚，从当前关卡重新开始就好。</p></div><div class="daily"><small>第 <b id="dayNo">1</b> 天 · 今日进度</small><strong id="today">0 / 1 天</strong></div></section><main class="layout"><section class="panel"><div class="panelhead"><h2>今日闯关路线</h2><span class="tag">第 <span id="levelNo">1</span> 关进行中</span></div><div class="levels" id="levels"></div></section><aside class="right"><section class="panel"><div class="panelhead"><h2>每日打卡</h2><span class="tag">本周</span></div><div class="progress"><div class="ring"><span id="percent">0%</span></div><p><b id="days">0 天</b><br>坚持学习，点亮你的词汇森林</p></div><div class="week" id="week"></div></section><section class="grammar"><div class="panelhead"><h2>语法小课堂</h2><span class="tag">轻松练习</span></div><p>用短小的讲解和练习，巩固今天遇到的语法点。</p><button onclick="startGQ()">开始语法练习　→</button></section><section class="panel"><div class="panelhead"><h2>错题本</h2><span class="tag" id="wrongCount">0 词</span></div><div class="wlist" id="wrongList"><p class="muted">还没有错词，继续保持。</p></div><div style="margin-top:10px"><button class="go ghost" onclick="clearWrong()">清空错题本</button></div></section><section class="panel"><div class="panelhead"><h2>存档</h2><span class="tag">本地</span></div><div class="saverow"><button class="go" onclick="exportSave()">导出存档</button><button class="go ghost" onclick="document.getElementById('imp').click()">导入存档</button><button class="go ghost" onclick="resetAll()">重置</button></div><input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importSave(this)"><p class="muted" style="margin-top:10px">进度存在本机浏览器里，换设备用导出/导入搬过去。</p></section></aside></main></div><div class="modal" id="modal"><div class="box"><div class="boxhead"><h2 id="modalTitle">单词卡速记</h2><button class="close" onclick="closeModal()">×</button></div><div class="meter"><div id="bar"></div></div><div id="content"></div><div class="skipbar" id="skipbar"></div></div></div><script>
+</style></head><body><div class="app"><header class="top"><div class="brand"><div class="logo">词</div>词语森林</div><div class="hps"><span id="hearts"></span><span class="pts" id="score">分数 0/100</span></div><div class="streak">🔥 连续打卡 <b id="streak">0 天</b></div></header><section class="hero"><div><div class="eyebrow">YOUR DAILY WORD QUEST</div><h1>每天一点点，<br>词汇大冒险。</h1><p>闯关失败没有惩罚，从当前关卡重新开始就好。</p></div><div class="daily"><small>第 <b id="dayNo">1</b> 天 · 今日进度</small><strong id="today">0 / 1 天</strong></div></section><main class="layout"><section class="panel"><div class="panelhead"><h2>今日闯关路线</h2><span class="tag">第 <span id="levelNo">1</span> 关进行中</span></div><div class="levels" id="levels"></div></section><aside class="right"><section class="panel"><div class="panelhead"><h2>每日打卡</h2><span class="tag">本周</span></div><div class="progress"><div class="ring"><span id="percent">0%</span></div><p><b id="days">0 天</b><br>坚持学习，点亮你的词汇森林</p></div><div class="week" id="week"></div></section><section class="grammar"><div class="panelhead"><h2>语法小课堂</h2><span class="tag">轻松练习</span></div><p>用短小的讲解和练习，巩固今天遇到的语法点。</p><button onclick="startGQ()">开始语法练习　→</button></section><section class="panel"><div class="panelhead"><h2>错题本</h2><span class="tag" id="wrongCount">0 词</span></div><div class="wlist" id="wrongList"><p class="muted">还没有错词，继续保持。</p></div><div style="margin-top:10px"><button class="go ghost" onclick="clearWrong()">清空错题本</button></div></section><section class="panel"><div class="panelhead"><h2>存档</h2><span class="tag">本地</span></div><div class="saverow"><button class="go" onclick="exportSave()">导出存档</button><button class="go ghost" onclick="document.getElementById('imp').click()">导入存档</button><button class="go ghost" onclick="resetAll()">重置</button></div><input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importSave(this)"><p class="muted" style="margin-top:10px">进度存在本机浏览器里，换设备用导出/导入搬过去。</p></section></aside></main></div><div class="modal" id="modal"><div class="box"><div class="boxhead"><h2 id="modalTitle">单词卡速记</h2><button class="close" onclick="closeModal()">×</button></div><div class="meter"><div id="bar"></div></div><div id="content"></div><div class="skipbar" id="skipbar"></div></div></div><script>
 /* ===== 词库：英语 B 级 + 高中 3500（5 天 × 10 词） ===== */
 const DAYS=[[{"w":"curious","p":"/ˈkjʊriəs/","m":"好奇的"},{"w":"journey","p":"/ˈdʒɜːrni/","m":"旅行"},{"w":"gentle","p":"/ˈdʒentl/","m":"温和的"},{"w":"discover","p":"/dɪˈskʌvər/","m":"发现"},{"w":"improve","p":"/ɪmˈpruːv/","m":"改善；提高"},{"w":"achieve","p":"/əˈtʃiːv/","m":"实现；达到"},{"w":"brave","p":"/breɪv/","m":"勇敢的"},{"w":"culture","p":"/ˈkʌltʃər/","m":"文化"},{"w":"environment","p":"/ɪnˈvaɪrənmənt/","m":"环境"},{"w":"succeed","p":"/səkˈsiːd/","m":"成功"}],[{"w":"accept","p":"/əkˈsept/","m":"接受"},{"w":"advice","p":"/ədˈvaɪs/","m":"建议"},{"w":"agree","p":"/əˈɡriː/","m":"同意"},{"w":"allow","p":"/əˈlaʊ/","m":"允许"},{"w":"ancient","p":"/ˈeɪnʃənt/","m":"古代的"},{"w":"appear","p":"/əˈpɪr/","m":"出现"},{"w":"arrive","p":"/əˈraɪv/","m":"到达"},{"w":"attend","p":"/əˈtend/","m":"出席"},{"w":"avoid","p":"/əˈvɔɪd/","m":"避免"},{"w":"balance","p":"/ˈbæləns/","m":"平衡"}],[{"w":"believe","p":"/bɪˈliːv/","m":"相信"},{"w":"borrow","p":"/ˈbɑːroʊ/","m":"借入"},{"w":"breathe","p":"/briːð/","m":"呼吸"},{"w":"celebrate","p":"/ˈselɪbreɪt/","m":"庆祝"},{"w":"challenge","p":"/ˈtʃælɪndʒ/","m":"挑战"},{"w":"choose","p":"/tʃuːz/","m":"选择"},{"w":"climate","p":"/ˈklaɪmət/","m":"气候"},{"w":"comfort","p":"/ˈkʌmfərt/","m":"安慰"},{"w":"compare","p":"/kəmˈper/","m":"比较"},{"w":"complete","p":"/kəmˈpliːt/","m":"完整的"}],[{"w":"consider","p":"/kənˈsɪdər/","m":"考虑"},{"w":"continue","p":"/kənˈtɪnjuː/","m":"继续"},{"w":"courage","p":"/ˈkɜːrɪdʒ/","m":"勇气"},{"w":"create","p":"/kriˈeɪt/","m":"创造"},{"w":"decide","p":"/dɪˈsaɪd/","m":"决定"},{"w":"describe","p":"/dɪˈskraɪb/","m":"描述"},{"w":"develop","p":"/dɪˈveləp/","m":"发展"},{"w":"discuss","p":"/dɪˈskʌs/","m":"讨论"},{"w":"encourage","p":"/ɪnˈkɜːrɪdʒ/","m":"鼓励"},{"w":"energy","p":"/ˈenərdʒi/","m":"精力"}],[{"w":"examine","p":"/ɪɡˈzæmɪn/","m":"检查"},{"w":"expect","p":"/ɪkˈspekt/","m":"预期"},{"w":"explain","p":"/ɪkˈspleɪn/","m":"解释"},{"w":"express","p":"/ɪkˈspres/","m":"表达"},{"w":"famous","p":"/ˈfeɪməs/","m":"著名的"},{"w":"forgive","p":"/fərˈɡɪv/","m":"原谅"},{"w":"future","p":"/ˈfjuːtʃər/","m":"未来"},{"w":"gather","p":"/ˈɡæðər/","m":"聚集"},{"w":"honest","p":"/ˈɑːnɪst/","m":"诚实的"},{"w":"imagine","p":"/ɪˈmædʒɪn/","m":"想象"}]];
 const WMAP={};DAYS.forEach(function(d){d.forEach(function(w){WMAP[w.w]=w})});
@@ -50,7 +57,7 @@ const GQ=[
 const KEY='wordForest',MAXH=3,SKIPP=10;
 
 /* ===== 状态 ===== */
-function defState(){return{v:2,day:1,stage:0,hearts:MAXH,points:0,cards:{},wrong:{},days:{},dayDone:false,force:false}}
+function defState(){return{v:2,day:1,stage:0,hearts:MAXH,points:0,score:0,cards:{},wrong:{},days:{},dayDone:false,force:false}}
 let S=(function(){
  try{
   const o=JSON.parse(localStorage.getItem(KEY)||'{}');
@@ -132,8 +139,45 @@ function stages(){
 function renderHearts(){
  const h=document.querySelector('#hearts');
  if(h)h.textContent='❤️'.repeat(Math.max(0,S.hearts))+'🖤'.repeat(Math.max(0,MAXH-S.hearts));
- const p=document.querySelector('#points');
- if(p)p.textContent=S.points+'/'+SKIPP+' 分';
+ renderScore();
+}
+function renderScore(){
+ const s=document.querySelector('#score');
+ if(s)s.textContent='分数 '+Math.max(0,Math.min(100,S.score||0))+'/100';
+}
+function addScore(ok){
+ S.score=ok?Math.min(100,(S.score||0)+2):Math.max(0,(S.score||0)-4);
+ save();renderScore();
+}
+function confetti(){
+ try{
+  const old=document.querySelector('.confetti');if(old)old.remove();
+  const box=document.createElement('div');box.className='confetti';
+  const colors=['#e69c56','#276b54','#93b9a2','#f2c94c','#ef8a8a','#7fb3d5','#c9a7eb'];
+  for(let i=0;i<14;i++){
+   const s=document.createElement('i');
+   s.style.left=(6+Math.random()*88)+'%';
+   s.style.background=colors[i%colors.length];
+   s.style.animationDelay=(Math.random()*0.2)+'s';
+   s.style.animationDuration=(0.9+Math.random()*0.55)+'s';
+   box.appendChild(s);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){box.remove()},1900);
+ }catch(e){}
+}
+function tipBox(msg){
+ try{
+  const el=document.createElement('div');
+  el.className='tipmask';
+  el.innerHTML='<div class="tipbox"><p>'+msg+'</p><button class="go" onclick="this.parentNode.parentNode.remove()">知道啦</button></div>';
+  document.body.appendChild(el);
+ }catch(e){}
+}
+function showScoreTip(){
+ const sc=S.score||0;
+ if(sc>85)tipBox('宝宝好棒！！！继续加油！！！');
+ else if(sc<60)tipBox('温馨提示，宝宝你的分数有点低啦ouo');
 }
 function renderWrong(){
  const ws=wrongWords();
@@ -198,7 +242,7 @@ function offerSkip(){
  skipShown=true;
  const bar=document.getElementById('skipbar');if(!bar)return;
  bar.style.display='block';
- bar.innerHTML='<span>已积 '+SKIPP+' 分 —— 要跳过本关吗？</span><button class="go" onclick="doSkip()">跳过本关</button><button class="go ghost" onclick="dismissSkip()">继续挑战</button>';
+ bar.innerHTML='<span>今天已经答对 '+SKIPP+' 题 —— 要跳过本关吗？</span><button class="go" onclick="doSkip()">跳过本关</button><button class="go ghost" onclick="dismissSkip()">继续挑战</button>';
 }
 function doSkip(){const b=document.getElementById('skipbar');if(b)b.style.display='none';finishStage()}
 function dismissSkip(){const b=document.getElementById('skipbar');if(b)b.style.display='none'}
@@ -261,15 +305,15 @@ function pickCard(btn,ans){
  if(ans===d.m){
   bs.forEach(function(b){b.disabled=true});
   btn.classList.add('correct');
-  bump(w,true);S.points++;save();
+  bump(w,true);S.points++;addScore(true);save();
   const gained=heartGain();
-  renderHearts();offerSkip();
+  renderHearts();offerSkip();confetti();
   note('答对了！'+(gained?'（+1 ❤️）':''));showRightPic();
   if(nx)nx.disabled=false;
  }else{
   bs.forEach(function(b){b.disabled=true});
   btn.classList.add('wrong');
-  bump(w,false);addWrong(w);save();renderWrong();
+  bump(w,false);addWrong(w);addScore(false);save();renderWrong();
   note('答错了，扣一颗心 —— 再试一次');
   heartLost();showWrongPic();wrongFeedback();
   if(S.hearts>0){
@@ -300,15 +344,15 @@ function checkFill(){
  const L=wordsForDay(),d=L[fillIdx],el=document.getElementById('fill'),v=(el?el.value:'').trim().toLowerCase();
  const token=stageToken;
  if(v===d.w){
-  note('正确！');say(d.w);showRightPic();
-  bump(d.w,true);S.points++;save();
+  note('正确！');say(d.w);showRightPic();confetti();
+  bump(d.w,true);S.points++;addScore(true);save();
   const gained=heartGain();
   renderHearts();offerSkip();
   if(gained)note('正确！+1 ❤️');
   setTimeout(function(){if(token!==stageToken)return;fillIdx++;renderFill()},800);
  }else{
   fillTries++;
-  bump(d.w,false);addWrong(d.w);save();renderWrong();
+  bump(d.w,false);addWrong(d.w);addScore(false);save();renderWrong();
   wrongFeedback();
   if(fillTries>=2){
    const h=document.getElementById('fhint');
@@ -355,13 +399,14 @@ function pickGQ(i,b){
   [].slice.call(document.querySelectorAll('.options button')).forEach(function(x){x.disabled=true});
   b.style.background='#e8f4eb';
   const gained=heartGain();
-  note('✓ 答对了！'+it.why+(gained?'（+1 ❤️）':''));showRightPic();
-  S.points++;save();renderHearts();offerSkip();
+  note('✓ 答对了！'+it.why+(gained?'（+1 ❤️）':''));showRightPic();confetti();
+  S.points++;addScore(true);save();renderHearts();offerSkip();
   document.querySelector('#gNext').disabled=false;
   playAns(gIdx+1);
  }else{
   b.style.background='#fff0e8';
   note('答错了，扣一颗心 —— 注意句中的时间标志词。');
+  addScore(false);
   setTimeout(function(){b.style.background=''},900);
   heartLost();showWrongPic();wrongFeedback();
  }
@@ -374,10 +419,10 @@ function finishStage(){
  if(curKind==='force'){S.force=false;S.stage=0}else S.stage++;
  S.points=0;S.hearts=MAXH;skipShown=false;
  if(S.stage>=stages().length){S.dayDone=true;S.days[todayKey()]=true}
- save();closeModal();render();
+ save();closeModal();render();showScoreTip();
 }
 function nextDay(){
- S.day++;S.stage=0;S.dayDone=false;S.points=0;S.hearts=MAXH;
+ S.day++;S.stage=0;S.dayDone=false;S.points=0;S.hearts=MAXH;S.score=0;
  S.force=wrongWords().length>0;
  save();render();
 }
