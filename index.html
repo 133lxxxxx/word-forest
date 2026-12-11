@@ -119,7 +119,7 @@ function bump(w,ok){S.cards[w]=S.cards[w]||{right:0,wrong:0};if(ok)S.cards[w].ri
 /* ===== 关卡结构 ===== */
 function stages(){
  const L=[];
- if(S.force&&wrongWords().length)L.push({k:'force',t:'错题强制复习',d:'先把之前错的词过一遍'});
+ if(S.force&&wrongWords().length)L.push({k:'force',t:'错题强制复习',d:'随机复习错得最多的几个词'});
  L.push({k:'card',t:'单词卡速记',d:'每词答对 3 次，巩固记忆'});
  L.push({k:'fill',t:'看词义补全单词',d:'听发音，补全拼写'});
  L.push({k:'lesson',t:'语法介绍',d:'一般现在时与现在进行时'});
@@ -215,9 +215,23 @@ function startStage(i){
  if(curKind==='gq'){gIdx=0;open();renderGQ();return}
  buildQueue(curKind);open();renderCard();
 }
+function sampleByWeight(list,k,weightOf){
+ const pool=list.slice(),out=[];
+ while(out.length<k&&pool.length){
+  let total=0;pool.forEach(function(w){total+=Math.max(1,weightOf(w)||1)});
+  let r=Math.random()*total,pick=pool[pool.length-1];
+  for(let i=0;i<pool.length;i++){r-=Math.max(1,weightOf(pool[i])||1);if(r<=0){pick=pool[i];break}}
+  out.push(pick);pool.splice(pool.indexOf(pick),1);
+ }
+ return out;
+}
 function buildQueue(k){
  queue=[];qIdx=0;
  if(k==='card'){wordsForDay().forEach(function(w){for(let i=0;i<3;i++)queue.push(w.w)})}
+ else if(k==='force'){
+  // 只复习错得多的：按错误次数加权随机抽，最多 6 个词，每个 3 次
+  sampleByWeight(wrongWords(),6,function(w){return S.wrong[w].n}).forEach(function(w){for(let i=0;i<3;i++)queue.push(w)});
+ }
  else{
   wrongWords().forEach(function(w){for(let i=0;i<5;i++)queue.push(w)});
   rightWords().forEach(function(w){for(let i=0;i<3;i++)queue.push(w)});
