@@ -166,19 +166,6 @@ function confetti(){
   setTimeout(function(){box.remove()},1900);
  }catch(e){}
 }
-function tipBox(msg){
- try{
-  const el=document.createElement('div');
-  el.className='tipmask';
-  el.innerHTML='<div class="tipbox"><p>'+msg+'</p><button class="go" onclick="this.parentNode.parentNode.remove()">知道啦</button></div>';
-  document.body.appendChild(el);
- }catch(e){}
-}
-function showScoreTip(){
- const sc=S.score||0;
- if(sc>85)tipBox('宝宝好棒！！！继续加油！！！');
- else if(sc<60)tipBox('温馨提示，宝宝你的分数有点低啦ouo');
-}
 function renderWrong(){
  const ws=wrongWords();
  const c=document.querySelector('#wrongCount');if(c)c.textContent=ws.length+' 词';
@@ -419,7 +406,7 @@ function finishStage(){
  if(curKind==='force'){S.force=false;S.stage=0}else S.stage++;
  S.points=0;S.hearts=MAXH;skipShown=false;
  if(S.stage>=stages().length){S.dayDone=true;S.days[todayKey()]=true}
- save();closeModal();render();showScoreTip();
+ save();closeModal();render();
 }
 function nextDay(){
  S.day++;S.stage=0;S.dayDone=false;S.points=0;S.hearts=MAXH;S.score=0;
