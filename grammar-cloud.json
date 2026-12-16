@@ -1,0 +1,19 @@
+[
+  {"id":"past-cont-1","grammarPoint":"过去进行时","difficulty":2,"question":"I ___ my homework at 8 o'clock last night.","options":["did","was doing"],"answer":1,"analysis":"at 8 o'clock last night 表示过去某一时刻正在进行的动作，用过去进行时 was/were + doing。","answerText":"I was doing my homework at 8 o'clock last night."},
+  {"id":"past-cont-2","grammarPoint":"过去进行时","difficulty":2,"question":"They ___ football when it began to rain.","options":["played","were playing"],"answer":1,"analysis":"when it began to rain 表示过去某动作发生时另一动作正在进行，用过去进行时。","answerText":"They were playing football when it began to rain."},
+
+  {"id":"modal-1","grammarPoint":"情态动词","difficulty":1,"question":"You ___ be quiet in the library.","options":["must","mustn't"],"answer":0,"analysis":"must 表示必须；mustn't 表示禁止。图书馆里必须保持安静。","answerText":"You must be quiet in the library."},
+  {"id":"modal-2","grammarPoint":"情态动词","difficulty":1,"question":"— ___ I use your pen? — Sure, here you are.","options":["May","Must"],"answer":0,"analysis":"请求许可用 May I...?；Must 表示必须。","answerText":"May I use your pen?"},
+
+  {"id":"passive-1","grammarPoint":"被动语态","difficulty":2,"question":"English ___ by people all over the world.","options":["speaks","is spoken"],"answer":1,"analysis":"English 与 speak 是被动关系，一般现在时的被动语态为 am/is/are + 过去分词。","answerText":"English is spoken by people all over the world."},
+  {"id":"passive-2","grammarPoint":"被动语态","difficulty":2,"question":"The bridge ___ last year.","options":["built","was built"],"answer":1,"analysis":"last year 是过去时间，且桥是「被建造」，用一般过去时的被动语态 was/were + 过去分词。","answerText":"The bridge was built last year."},
+
+  {"id":"relative-1","grammarPoint":"定语从句","difficulty":2,"question":"This is the book ___ I bought yesterday.","options":["who","which"],"answer":1,"analysis":"先行词 book 是物，关系代词用 which/that。","answerText":"This is the book which I bought yesterday."},
+  {"id":"relative-2","grammarPoint":"定语从句","difficulty":2,"question":"The girl ___ is wearing a red dress is my sister.","options":["who","which"],"answer":0,"analysis":"先行词 girl 是人，关系代词用 who/that。","answerText":"The girl who is wearing a red dress is my sister."},
+
+  {"id":"adv-time-1","grammarPoint":"时间状语从句","difficulty":1,"question":"I will call you ___ I arrive in Beijing.","options":["when","because"],"answer":0,"analysis":"when 引导时间状语从句，表示「当……时」。","answerText":"I will call you when I arrive in Beijing."},
+  {"id":"adv-time-2","grammarPoint":"时间状语从句","difficulty":1,"question":"___ I was walking home, I met my teacher.","options":["While","Because"],"answer":0,"analysis":"while 引导时间状语从句，表示「当……的时候」。","answerText":"While I was walking home, I met my teacher."},
+
+  {"id":"comparison-1","grammarPoint":"比较级与最高级","difficulty":1,"question":"This bag is ___ than that one.","options":["cheap","cheaper"],"answer":1,"analysis":"than 前用比较级 cheaper。","answerText":"This bag is cheaper than that one."},
+  {"id":"comparison-2","grammarPoint":"比较级与最高级","difficulty":1,"question":"She is the ___ girl in our class.","options":["tallest","taller"],"answer":0,"analysis":"in our class 表示范围，用最高级 tallest。","answerText":"She is the tallest girl in our class."}
+]

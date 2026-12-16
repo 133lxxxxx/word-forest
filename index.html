@@ -134,7 +134,7 @@ button{font:inherit;cursor:pointer;border:0}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#20352e;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:70}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:760px){.app{padding:20px 16px}.hero{padding:40px 0 24px;align-items:flex-start;gap:15px;flex-direction:column}.hero h1{font-size:30px}.layout{grid-template-columns:1fr}.panel{padding:20px}.status{display:none}.banks{grid-template-columns:1fr}.top{flex-wrap:wrap}.statsrow{grid-template-columns:1fr 1fr 1fr}.stat strong{font-size:13px}}
-</style></head><body><div class="app"><header class="top"><div class="brand"><div class="logo">词</div>词语森林</div><div class="hps"><span id="hearts"></span><span class="pts" id="score">分数 0/100</span></div><div class="streak">🔥 连续打卡 <b id="streak">0 天</b></div></header><section class="hero"><div><div class="eyebrow">YOUR DAILY WORD QUEST</div><h1>每天一点点，<br>词汇大冒险。</h1><p>闯关失败没有惩罚，从当前关卡重新开始就好。</p></div><div class="daily"><small>第 <b id="dayNo">1</b> 天 · 今日进度</small><strong id="today">0 / 1 天</strong></div></section><main class="layout"><div class="left"><section class="panel"><div class="panelhead"><h2>选择词库</h2><span class="tag" id="bankTag">英语B级</span></div><div class="banks" id="banks"></div><p class="muted" style="margin-top:10px">每个词库独立记录闯关进度与错题本，可随时切换。</p></section><section class="panel"><div class="panelhead"><h2>今日闯关路线</h2><span class="tag">第 <span id="levelNo">1</span> 关进行中</span></div><div class="levels" id="levels"></div></section></div><aside class="right"><section class="panel"><div class="panelhead"><h2>每日打卡</h2><span class="tag">本周</span></div><div class="progress"><div class="ring" id="ring"><span id="percent">0%</span></div><p><b id="days">0 天</b><br>坚持学习，点亮你的词汇森林</p></div><div class="week" id="week"></div><div class="statsrow"><div class="stat"><span>连续打卡</span><strong id="streakStat">0 天</strong></div><div class="stat"><span>已掌握词数</span><strong id="masteredStat">0 词</strong></div><div class="stat"><span>今日正确率</span><strong id="accStat">0%</strong></div></div></section><section class="grammar"><div class="panelhead"><h2>语法小课堂</h2><span class="tag">轻松练习</span></div><p>用短小的讲解和练习，巩固今天遇到的语法点。</p><button onclick="startGQ()">开始语法练习　→</button><div class="saverow" style="margin-top:10px"><button class="go ghost" onclick="document.getElementById('gimp').click()">导入语法题 JSON</button><button class="go ghost" onclick="exportGrammar()">导出语法题 JSON</button></div><input type="file" id="gimp" accept=".json,application/json" style="display:none" onchange="importGrammar(this)"><p class="muted" style="margin-top:8px">题库 <b id="gqStat">0</b> 题 · <b id="gpStat">0</b> 个语法点</p></section><section class="panel"><div class="panelhead"><h2>错题本</h2><span class="tag" id="wrongCount">0 词</span></div><div class="wlist" id="wrongList"><p class="muted">还没有错词，继续保持。</p></div><div class="saverow" style="margin-top:10px"><button class="go ghost" onclick="removeMasteredWrong()">移除已掌握词</button><button class="go ghost" onclick="askClearWrong()">清空错题本</button></div><p class="muted" style="margin-top:8px">点任意单词可听发音</p></section><section class="panel"><div class="panelhead"><h2>存档</h2><span class="tag">本地</span></div><div class="saverow"><button class="go" onclick="exportSave()">导出存档</button><button class="go ghost" onclick="document.getElementById('imp').click()">导入存档</button><button class="go ghost" onclick="askReset()">重置</button></div><input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importSave(this)"><p class="muted" style="margin-top:10px">进度存在本机浏览器里，换设备用导出/导入搬过去。</p></section></aside></main></div><div class="modal" id="modal"><div class="box"><div class="boxhead"><h2 id="modalTitle">单词卡速记</h2><button class="close" onclick="closeModal()">×</button></div><div class="meter"><div id="bar"></div></div><div id="content"></div><div class="skipbar" id="skipbar"></div></div></div><div class="confirmmask" id="confirmmask"><div class="confirmbox"><p id="confirmText"></p><div class="confirmbtns"><button class="go ghost" id="confirmNo">取消</button><button class="go" id="confirmYes">确定</button></div></div></div><div class="toast" id="toast"></div><script src="words.js"></script><script src="grammar.js"></script><script>
+</style></head><body><div class="app"><header class="top"><div class="brand"><div class="logo">词</div>词语森林</div><div class="hps"><span id="hearts"></span><span class="pts" id="score">分数 0/100</span></div><div class="streak">🔥 连续打卡 <b id="streak">0 天</b></div></header><section class="hero"><div><div class="eyebrow">YOUR DAILY WORD QUEST</div><h1>每天一点点，<br>词汇大冒险。</h1><p>闯关失败没有惩罚，从当前关卡重新开始就好。</p></div><div class="daily"><small>第 <b id="dayNo">1</b> 天 · 今日进度</small><strong id="today">0 / 1 天</strong></div></section><main class="layout"><div class="left"><section class="panel"><div class="panelhead"><h2>选择词库</h2><span class="tag" id="bankTag">英语B级</span></div><div class="banks" id="banks"></div><p class="muted" style="margin-top:10px">每个词库独立记录闯关进度与错题本，可随时切换。</p></section><section class="panel"><div class="panelhead"><h2>今日闯关路线</h2><span class="tag">第 <span id="levelNo">1</span> 关进行中</span></div><div class="levels" id="levels"></div></section></div><aside class="right"><section class="panel"><div class="panelhead"><h2>每日打卡</h2><span class="tag">本周</span></div><div class="progress"><div class="ring" id="ring"><span id="percent">0%</span></div><p><b id="days">0 天</b><br>坚持学习，点亮你的词汇森林</p></div><div class="week" id="week"></div><div class="statsrow"><div class="stat"><span>连续打卡</span><strong id="streakStat">0 天</strong></div><div class="stat"><span>已掌握词数</span><strong id="masteredStat">0 词</strong></div><div class="stat"><span>今日正确率</span><strong id="accStat">0%</strong></div></div></section><section class="grammar"><div class="panelhead"><h2>语法小课堂</h2><span class="tag">轻松练习</span></div><p>用短小的讲解和练习，巩固今天遇到的语法点。</p><button onclick="startGQ()">开始语法练习　→</button><div class="saverow" style="margin-top:10px"><button class="go ghost" onclick="syncCloudGrammar(false)">云端同步语法题</button><button class="go ghost" onclick="document.getElementById('gimp').click()">本地导入 JSON</button><button class="go ghost" onclick="exportGrammar()">导出 JSON</button></div><input type="file" id="gimp" accept=".json,application/json" style="display:none" onchange="importGrammar(this)"><p class="muted" style="margin-top:8px">题库 <b id="gqStat">0</b> 题 · <b id="gpStat">0</b> 个语法点 · <span id="gqCloud">云端同步中…</span></p></section><section class="panel"><div class="panelhead"><h2>错题本</h2><span class="tag" id="wrongCount">0 词</span></div><div class="wlist" id="wrongList"><p class="muted">还没有错词，继续保持。</p></div><div class="saverow" style="margin-top:10px"><button class="go ghost" onclick="removeMasteredWrong()">移除已掌握词</button><button class="go ghost" onclick="askClearWrong()">清空错题本</button></div><p class="muted" style="margin-top:8px">点任意单词可听发音</p></section><section class="panel"><div class="panelhead"><h2>存档</h2><span class="tag">本地</span></div><div class="saverow"><button class="go" onclick="exportSave()">导出存档</button><button class="go ghost" onclick="document.getElementById('imp').click()">导入存档</button><button class="go ghost" onclick="askReset()">重置</button></div><input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importSave(this)"><p class="muted" style="margin-top:10px">进度存在本机浏览器里，换设备用导出/导入搬过去。</p></section></aside></main></div><div class="modal" id="modal"><div class="box"><div class="boxhead"><h2 id="modalTitle">单词卡速记</h2><button class="close" onclick="closeModal()">×</button></div><div class="meter"><div id="bar"></div></div><div id="content"></div><div class="skipbar" id="skipbar"></div></div></div><div class="confirmmask" id="confirmmask"><div class="confirmbox"><p id="confirmText"></p><div class="confirmbtns"><button class="go ghost" id="confirmNo">取消</button><button class="go" id="confirmYes">确定</button></div></div></div><div class="toast" id="toast"></div><script src="words.js"></script><script src="grammar.js"></script><script>
 /* ===== 词库与常量 ===== */
 const KEY='wordForest',MAXH=3,PER_DAY=10,SKIPP=10;
 const BANK_IDS=Object.keys(window.WORD_BANKS||{});
@@ -154,7 +154,7 @@ function diffDays(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T0
 function defBank(){return{day:1,stage:0,dayDone:false,words:{},wrong:{},newQueue:[],newQueueDay:0};}
 function defState(){
  const banks={};BANK_IDS.forEach(function(id){banks[id]=defBank();});
- return{v:3,bank:FIRST_BANK,days:{},stats:{},hearts:MAXH,points:0,score:0,banks:banks,grammar:defGrammar(),customGrammar:[]};
+ return{v:3,bank:FIRST_BANK,days:{},stats:{},hearts:MAXH,points:0,score:0,banks:banks,grammar:defGrammar(),customGrammar:[],cloudGrammar:[]};
 }
 function migrateV2(o){
  const s=defState();s.days=o.days||{};s.hearts=MAXH;s.points=0;s.score=(typeof o.score==='number'?o.score:0);
@@ -178,7 +178,7 @@ function migrateV3(o){
  const s=defState();s.v=3;s.bank=(o.bank&&BANKS[o.bank])?o.bank:FIRST_BANK;
  s.days=(o.days&&typeof o.days==='object')?o.days:{};s.stats=(o.stats&&typeof o.stats==='object')?o.stats:{};
  s.hearts=(typeof o.hearts==='number')?o.hearts:MAXH;s.points=(typeof o.points==='number')?o.points:0;s.score=(typeof o.score==='number')?o.score:0;
- s.grammar=normalizeGrammar(o.grammar);s.customGrammar=Array.isArray(o.customGrammar)?o.customGrammar:[];
+ s.grammar=normalizeGrammar(o.grammar);s.customGrammar=Array.isArray(o.customGrammar)?o.customGrammar:[];s.cloudGrammar=Array.isArray(o.cloudGrammar)?o.cloudGrammar:[];
  BANK_IDS.forEach(function(id){
   const b=(o.banks&&o.banks[id])||{},pb=defBank();
   pb.day=Math.max(1,b.day||1);pb.stage=Math.max(0,b.stage||0);pb.dayDone=!!b.dayDone;
@@ -394,8 +394,9 @@ let GQ=[],GQMAP={};
 function rebuildGrammar(){
  const base=(window.GRAMMAR_QUESTIONS||[]).filter(function(q){return q&&q.id;});
  const custom=(Array.isArray(S.customGrammar)?S.customGrammar:[]).filter(function(q){return q&&q.id;});
+ const cloud=(Array.isArray(S.cloudGrammar)?S.cloudGrammar:[]).filter(function(q){return q&&q.id;});
  const seen={};GQ=[];GQMAP={};
- base.concat(custom).forEach(function(q){
+ base.concat(custom,cloud).forEach(function(q){
   if(seen[q.id])return;seen[q.id]=1;
   q.options=Array.isArray(q.options)?q.options:[];
   if(typeof q.answer!=='number'){const i=q.options.indexOf(q.answer);q.answer=i>=0?i:0;}
@@ -493,6 +494,58 @@ function exportGrammar(){
   a.download='语法题库-'+todayKey()+'.json';document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
  }catch(e){toast('导出失败：'+e.message);}
+}
+/* ===== 云端语法题自动同步 ===== */
+const GRAMMAR_CLOUD_URLS=[
+ 'https://raw.githubusercontent.com/133lxxxxx/word-forest/main/grammar-cloud.json',
+ 'https://cdn.jsdelivr.net/gh/133lxxxxx/word-forest@main/grammar-cloud.json'
+];
+let cloudSyncing=false;
+function mergeCloudData(data){
+ if(!Array.isArray(data))return 0;
+ const prot={};
+ (window.GRAMMAR_QUESTIONS||[]).forEach(function(q){if(q&&q.id)prot[q.id]=1;});
+ (Array.isArray(S.customGrammar)?S.customGrammar:[]).forEach(function(q){if(q&&q.id)prot[q.id]=1;});
+ const oldIds={};(Array.isArray(S.cloudGrammar)?S.cloudGrammar:[]).forEach(function(q){if(q&&q.id)oldIds[q.id]=1;});
+ const fresh=[],seen={};
+ data.forEach(function(x){const v=validateGrammarItem(x);if(!v||prot[v.id]||seen[v.id])return;seen[v.id]=1;fresh.push(v);});
+ let added=0;fresh.forEach(function(q){if(!oldIds[q.id])added++;});
+ S.cloudGrammar=fresh;save();rebuildGrammar();
+ if(added>0){const g=grammar();g.dailyDay='';g.daily=[];save();}
+ render();
+ return added;
+}
+async function syncCloudGrammar(silent){
+ if(cloudSyncing)return 0;
+ cloudSyncing=true;
+ setText('gqCloud','云端同步中…');
+ let data=null,lastErr=null;
+ try{
+  for(let u=0;u<GRAMMAR_CLOUD_URLS.length&&!data;u++){
+   try{
+    const ctrl=('AbortController' in window)?new AbortController():null;
+    const tm=ctrl?setTimeout(function(){ctrl.abort();},7000):null;
+    const res=await fetch(GRAMMAR_CLOUD_URLS[u]+'?t='+Date.now(),{cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+    if(tm)clearTimeout(tm);
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const j=await res.json();
+    if(Array.isArray(j))data=j;
+    else if(j&&Array.isArray(j.questions))data=j.questions;
+    else throw new Error('格式不对');
+   }catch(e){lastErr=e;}
+  }
+  if(!data)throw (lastErr||new Error('无法获取'));
+  const added=mergeCloudData(data);
+  setText('gqCloud','云端已同步'+(added?' · 新增 '+added+' 题':''));
+  if(!silent)toast('云端语法题已同步'+(added?'：新增 '+added+' 题':'：暂无新题'));
+  cloudSyncing=false;
+  return added;
+ }catch(e){
+  setText('gqCloud',(Array.isArray(S.cloudGrammar)&&S.cloudGrammar.length)?'离线 · 使用上次云端题库':'离线 · 使用本地题库');
+  if(!silent)toast('云端语法题同步失败，请检查网络');
+  cloudSyncing=false;
+  return 0;
+ }
 }
 function renderGrammarMeta(){
  setText('gqStat',GQ.length);
@@ -812,4 +865,5 @@ document.getElementById('confirmYes').addEventListener('click',function(){const 
 document.getElementById('confirmNo').addEventListener('click',closeConfirm);
 document.getElementById('confirmmask').addEventListener('click',function(e){if(e.target===this)closeConfirm();});
 ensureDay();render();
+syncCloudGrammar(true);
 </script></body></html>

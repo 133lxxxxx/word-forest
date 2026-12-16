@@ -45,9 +45,9 @@ python -m http.server 8000  # 或者起个本地服务器，访问 http://localh
 
 ## 技术说明
 
-- 页面逻辑在 `index.html`（HTML + 内联 CSS + 内联 JS），词库在 `words.js`，语法题库在 `grammar.js`，另有一组静态音频和表情图，零构建。
+- 页面逻辑在 `index.html`（HTML + 内联 CSS + 内联 JS），词库在 `words.js`，语法题在 `grammar.js`（本地）与 `grammar-cloud.json`（云端自动同步），另有一组静态音频和表情图，零构建。
 - 状态键：`localStorage["wordForest"]`，结构（v3）：
-  `{v:3, bank, days, stats, hearts, points, score, banks:{ [词库]: {day, stage, dayDone, words, wrong, newQueue, newQueueDay} }, grammar:{done,wrong,pointCorrect,recentPoints,prevDaily,daily,dailyDay}, customGrammar:[]}`
+  `{v:3, bank, days, stats, hearts, points, score, banks:{ [词库]: {day, stage, dayDone, words, wrong, newQueue, newQueueDay} }, grammar:{done,wrong,pointCorrect,recentPoints,prevDaily,daily,dailyDay}, customGrammar:[], cloudGrammar:[]}`
 - 每个词的状态：`{status: new|learning|review|mastered, due, right, wrong, first, last}`，`due` 为到期日期（`YYYY-MM-DD`）。
 - 兼容旧版 v2 存档：导入或升级时会自动把旧的 `day / days / cards / wrong` 迁移到新结构，不丢打卡记录与错题。
 - 响应式，窄屏（≤760px）为单列布局；弹窗最高 86vh，内容超出可滚动。
@@ -57,7 +57,8 @@ python -m http.server 8000  # 或者起个本地服务器，访问 http://localh
 ```
 index.html        # 页面与全部逻辑
 words.js          # 三个词库（与逻辑分离）
-grammar.js        # 语法题库（JSON 数组，可编辑/导入扩充）
+grammar.js        # 语法基础题库（JSON 数组，可编辑扩充）
+grammar-cloud.json# 云端语法题库（打开页面自动拉取合并）
 README.md
 audio/*.mp3       # 单词发音（50 个）+ 语法题朗读（gq{n}_opts / gq{n}_ans，语法题现在默认走语音合成）
 img/wrong*.webp   # 答错时随机弹的表情（5 张）
@@ -76,7 +77,7 @@ img/right*.webp   # 答对时随机弹的表情（4 张）
 
 ## 语法题库（每天自动换题、不再重复）
 
-语法题存在独立的 `grammar.js` 里，页面会自动按「错题优先 → 新题其次 → 语法点轮换」抽取每天的题目，不再每天重复同一批题。
+语法题存在独立的 `grammar.js`（本地基础题库）里，页面会自动按「错题优先 → 新题其次 → 语法点轮换」抽取每天的题目，不再每天重复同一批题。**每次打开页面还会自动从云端 `grammar-cloud.json` 拉取新题并合并**，无需手动导入；断网时使用本地基础题库 + 上次同步的缓存。
 
 ### 抽取规则
 
@@ -116,19 +117,22 @@ img/right*.webp   # 答对时随机弹的表情（4 张）
 | `analysis` | string | 是 | 解析，答对后展示 |
 | `answerText` | string | 否 | 完整正确句，用于朗读（缺省用 `options[answer]`） |
 
-补题两种方式：**直接编辑 `grammar.js`**（把新题追加进数组）；或在页面「语法小课堂」里点 **导入语法题 JSON**（追加到本地存档，按 `id` 去重）。也可以点 **导出语法题 JSON** 拿到当前题库做模板。
+补题方式：
+
+- **云端自动更新（推荐）**：编辑仓库根目录的 `grammar-cloud.json`（就是上面这种 JSON 数组），提交推送到 GitHub 后，用户下次打开页面会自动拉到新题；页面「语法小课堂」里也有 **云端同步语法题** 按钮可手动立即拉取。云端地址在 `index.html` 的 `GRAMMAR_CLOUD_URLS` 里（GitHub raw 为主，jsDelivr 兜底）。
+- **本地导入**：页面「语法小课堂」里点 **本地导入 JSON**（追加到本地存档，按 `id` 去重）。
+- **改基础题库**：直接编辑 `grammar.js`（把新题追加进数组）。
+- 点 **导出 JSON** 可拿到当前合并后的题库做模板。
+
+云端题库只会追加新 `id`，不会覆盖 `grammar.js` 里的基础题；同步到新题后当天的每日题目会自动重新抽取。
 
 ### 当前语法点缺口
 
-现有题库偏小（4 个语法点、18 题，仅覆盖最基础时态），为避免胡编大量题目，以下高频考点还没有题目，建议按上面的格式补：
+本地基础题库 4 个语法点、24 题；云端 `grammar-cloud.json` 已补充 6 个语法点、12 题（过去进行时 / 情态动词 / 被动语态 / 定语从句 / 时间状语从句 / 比较级与最高级）。以下高频考点还缺题，建议按上面的格式补：
 
-- 过去进行时（was/were doing）
-- 情态动词（can / must / may / should 等）
-- 被动语态（一般现在时 / 一般过去时的被动）
-- 定语从句（who / which / that）
 - 宾语从句 / 名词性从句
-- 状语从句（时间 / 条件 / 原因）
-- 比较级与最高级
+- 条件状语从句（if / unless）
+- 原因状语从句（because / since / as）
 - 主谓一致
 - 非谓语动词（to do / doing / done）
 - 虚拟语气（if 条件句）
