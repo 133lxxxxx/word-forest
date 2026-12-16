@@ -211,29 +211,91 @@ function ensureDay(){
  }
 }
 
-/* ===== 语音 ===== */
-let au=null,enVoice=null,voicePrimed=false,fbDone=false,fbText='';
-function pickVoice(){try{const v=speechSynthesis.getVoices()||[];enVoice=v.find(function(x){return /^en[-_]US/i.test(x.lang)})||v.find(function(x){return /^en/i.test(x.lang)})||null;}catch(e){}}
+/* ===== 语音（适配安卓浏览器） ===== */
+let enVoice=null,voicePrimed=false,curAudio=null,ttsTimer=null,playToken=0;
+const AUDIO_WORDS={accept:1,achieve:1,advice:1,agree:1,allow:1,ancient:1,appear:1,arrive:1,attend:1,avoid:1,balance:1,believe:1,borrow:1,brave:1,breathe:1,celebrate:1,challenge:1,choose:1,climate:1,comfort:1,compare:1,complete:1,consider:1,continue:1,courage:1,create:1,culture:1,curious:1,decide:1,describe:1,develop:1,discover:1,discuss:1,encourage:1,energy:1,environment:1,examine:1,expect:1,explain:1,express:1,famous:1,forgive:1,future:1,gather:1,gentle:1,honest:1,imagine:1,improve:1,journey:1,succeed:1};
+function pickVoice(){
+ try{
+  const v=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+  if(!v.length)return;
+  enVoice=v.find(function(x){return /^en[-_]US/i.test(x.lang);})||v.find(function(x){return /^en/i.test(x.lang);})||v[0]||null;
+ }catch(e){}
+}
 if('speechSynthesis' in window){
- pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
- ['touchstart','pointerdown','click'].forEach(function(ev){document.addEventListener(ev,function(){if(voicePrimed)return;voicePrimed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}},{once:true,passive:true});});
+ pickVoice();
+ try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
+ let tries=0;const vt=setInterval(function(){pickVoice();if(enVoice||++tries>20)clearInterval(vt);},250);
+ ['touchstart','pointerdown','click'].forEach(function(ev){
+  document.addEventListener(ev,function(){
+   if(voicePrimed)return;voicePrimed=true;
+   try{pickVoice();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}
+  },{once:true,passive:true});
+ });
 }
 function note(t){const n=document.getElementById('note');if(n)n.textContent=t;}
-function speak(txt){try{
- if(!('speechSynthesis' in window)){toast('这个浏览器放不了音频，换 Chrome 试试');return;}
- speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume();
- const u=new SpeechSynthesisUtterance(txt);u.lang='en-US';u.rate=.88;if(enVoice)u.voice=enVoice;speechSynthesis.speak(u);
-}catch(e){}}
-function play(src,txt){
- fbDone=false;fbText=txt||'';
+function stopAudio(){playToken++;try{if(curAudio){curAudio.pause();curAudio.currentTime=0;}}catch(e){}}
+function speak(txt){
+ if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){playOnline(txt);return;}
  try{
-  if(!au){au=new Audio();au.preload='auto';try{document.body.appendChild(au);}catch(e){}
-   au.addEventListener('error',function(){if(!fbDone){fbDone=true;speak(fbText);}});}
-  au.src=src;try{au.currentTime=0;}catch(e){}
-  const pr=au.play();if(pr&&pr.catch)pr.catch(function(){if(!fbDone){fbDone=true;speak(fbText);}});
- }catch(e){if(!fbDone){fbDone=true;speak(fbText);}}
+  if(!enVoice)pickVoice();
+  stopAudio();
+  const token=playToken;
+  try{speechSynthesis.cancel();}catch(e){}
+  try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='en-US';u.rate=.88;u.pitch=1;u.volume=1;
+  if(enVoice)u.voice=enVoice;
+  let started=false,fb=false;
+  const fallback=function(){if(fb||token!==playToken)return;fb=true;playOnline(txt);};
+  u.onstart=function(){started=true;};
+  u.onerror=fallback;
+  clearTimeout(ttsTimer);
+  ttsTimer=setTimeout(function(){
+   try{if(!started&&!speechSynthesis.speaking&&!speechSynthesis.pending)fallback();}catch(e){fallback();}
+  },1300);
+  speechSynthesis.speak(u);
+ }catch(e){playOnline(txt);}
 }
-function say(w){play('audio/'+w+'.mp3',w);}
+function playOnline(txt){
+ stopAudio();
+ const token=playToken;
+ const isSentence=/[\s]/.test(String(txt).trim());
+ const providers=isSentence
+  ?['https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(txt)+'&spd=3&source=web','https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(txt)+'&type=2']
+  :['https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(txt)+'&type=2','https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(txt)+'&spd=3&source=web'];
+ let i=0;
+ function attempt(){
+  if(token!==playToken)return;
+  if(i>=providers.length){toast('发音播放失败，请检查网络后再试');return;}
+  const url=providers[i++];
+  try{
+   const a=new Audio(url);a.preload='auto';
+   let done=false;
+   a.addEventListener('error',function(){if(token!==playToken||done)return;done=true;attempt();},{once:true});
+   curAudio=a;
+   const p=a.play();
+   if(p&&p.catch)p.catch(function(){if(token!==playToken||done)return;done=true;attempt();});
+  }catch(e){attempt();}
+ }
+ attempt();
+}
+function playLocal(word,txt){
+ stopAudio();
+ const token=playToken;
+ try{
+  const a=new Audio();a.preload='auto';
+  let failed=false;
+  const fb=function(){if(token!==playToken||failed)return;failed=true;speak(txt||word);};
+  a.addEventListener('error',fb,{once:true});
+  a.src='audio/'+word+'.mp3';curAudio=a;
+  const p=a.play();
+  if(p&&p.catch)p.catch(fb);
+ }catch(e){speak(txt||word);}
+}
+function say(w){
+ const key=String(w).toLowerCase();
+ if(AUDIO_WORDS[key])playLocal(w,w);else speak(w);
+}
 function playOpts(){const q=gQueue[gIdx];if(q)speak(q.options.join('. '));}
 function playAns(){const q=gQueue[gIdx];if(q)speak(q.answerText||q.options[q.answer]);}
 
