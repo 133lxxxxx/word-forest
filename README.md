@@ -1,27 +1,42 @@
 # 词语森林 · 每日闯关
 
-一个单文件的英语单词闯关小应用：每天一点点，词汇大冒险。闯关失败没有惩罚，从当前关卡重新开始就好。
+一个零依赖的单页英语单词闯关小应用：每天一点点，词汇大冒险。闯关失败没有惩罚，从当前关卡重新开始就好。
+
+## 词库（可选，三个词库独立记录进度）
+
+| 词库 | 规模 | 说明 |
+| --- | --- | --- |
+| 英语B级 | 约 3900 词 | 高等学校英语应用能力考试（PRETCO）B 级词汇 |
+| 高中3500词 | 约 3700 词 | 高中英语 3500 词表 |
+| 大学英语四六级 | 约 4800 词 | 大学英语四级 + 六级词汇 |
+
+词库数据在单独的 `words.js` 文件里，与页面逻辑分离，方便随时替换、扩充。每个词库独立保存闯关天数、学习状态与错题本，切换词库互不影响。
+
+## 记忆与复习频率
+
+每个词按下面的记忆曲线安排复习：
+
+1. **新词当天复习** —— 新学的词会在当天的「今日复习」关里再过一遍。
+2. **答错第二天强制回顾** —— 答错的词进入错题本，第二天强制复习。
+3. **答对三天后回顾一次** —— 答对的词三天后复习一次；复习再答对即标记为「已掌握」。
+
+一条词的生命周期：`新词 → 当天复习 → 答对 → 三天后复习 → 答对 → 已掌握`；中途答错就回到「第二天强制回顾」，重新来过。
 
 ## 功能
 
-- **单词卡速记** —— 每词答对 3 次才算掌握（共 30 题）
-- **看词义补全单词** —— 听发音、补全拼写（随机挖空；答错两次给音标）
-- **语法小课堂** —— 一般现在时 / 现在进行时，6 个例句 + 标志词对照
-- **语法练习** —— 6 道题，逐题推进、答错给提示、每题带解析，可听选项和答案句
-- **复习关卡** —— 错过的词重复 5 次，答对过的词重复 3 次
-- **错题本** —— 每个错词显示音标、释义，点一下可听发音；错超过 3 次标红
-- **次日强制复习** —— 点"进入下一天"后，如果错题本非空，会先插入一关"错题强制复习"
-- **血条** —— 3 颗爱心，答错扣一颗并震动；答对回一颗，最多回满；扣光本关从头再来
-- **分数制** —— 答对 +2、答错 −4，满分 100，按天累加，顶部实时显示（不做弹出提示）
-- **答对撒花** —— 答对时彩色纸片从上落下
-- **积分与跳关** —— 答对 +1 分，累计 10 分弹出"要不要跳过本关"（跳过会放弃本关剩余内容）
+- **单词卡速记 / 看词义补全** —— 每天 10 个新词，看词选义 + 听发音补全拼写
+- **今日复习** —— 按记忆曲线自动收集今天到期的词（含当天新词、昨天答错词、三天前答对词）
+- **语法小课堂 + 语法练习** —— 每天自动换题，错题优先、语法点轮换，不再重复同一批
+- **进度可视化** —— 连续打卡天数、已掌握词数、今日正确率，一目了然
+- **错题本** —— 按天数分类（今天 / 昨天 / N 天前）；点击单词可听发音；支持「移除已掌握词」和「一键清空（需确认）」
+- **默写框** —— 已关闭自动大写、自动纠错（`autocapitalize="none" autocorrect="off" spellcheck="false"`）
+- **血条 + 分数 + 撒花** —— 3 颗爱心，答对 +2 分、答错 −4 分，满分 100
 - **存档** —— 导出 / 导入 JSON，换设备或换浏览器可搬运进度；也可一键重置
-- **5 天 × 10 词**，每天一组新词，全部取自高中 3500 词表
 - 进度用 `localStorage` 保存在本地，不需要账号、没有后端
 
 ## 运行
 
-没有任何依赖和构建步骤，直接打开 `index.html` 就行：
+没有任何依赖和构建步骤，直接打开 `index.html` 就行（`words.js`、`grammar.js` 需要和它放在同一个文件夹）：
 
 ```bash
 start index.html            # Windows
@@ -30,40 +45,93 @@ python -m http.server 8000  # 或者起个本地服务器，访问 http://localh
 
 ## 技术说明
 
-- 单文件（HTML + 内联 CSS + 内联 JS）+ 一组静态音频，零依赖、零构建
-- 词库内联在脚本里：`DAYS` 是 5 组、每组 10 个 `{w, p, m}`
-- 状态键：`localStorage["wordForest"]`，结构
-  `{v:2, day, stage, hearts, points, cards, wrong, days, dayDone, force}`
-- 响应式，窄屏（≤760px）为单列布局；弹窗最高 86vh，内容超出可滚动
+- 页面逻辑在 `index.html`（HTML + 内联 CSS + 内联 JS），词库在 `words.js`，语法题库在 `grammar.js`，另有一组静态音频和表情图，零构建。
+- 状态键：`localStorage["wordForest"]`，结构（v3）：
+  `{v:3, bank, days, stats, hearts, points, score, banks:{ [词库]: {day, stage, dayDone, words, wrong, newQueue, newQueueDay} }, grammar:{done,wrong,pointCorrect,recentPoints,prevDaily,daily,dailyDay}, customGrammar:[]}`
+- 每个词的状态：`{status: new|learning|review|mastered, due, right, wrong, first, last}`，`due` 为到期日期（`YYYY-MM-DD`）。
+- 兼容旧版 v2 存档：导入或升级时会自动把旧的 `day / days / cards / wrong` 迁移到新结构，不丢打卡记录与错题。
+- 响应式，窄屏（≤760px）为单列布局；弹窗最高 86vh，内容超出可滚动。
 
 ## 目录
 
 ```
 index.html        # 页面与全部逻辑
-audio/*.mp3       # 单词发音（50 个）+ 语法题朗读（gq{n}_opts / gq{n}_ans）
+words.js          # 三个词库（与逻辑分离）
+grammar.js        # 语法题库（JSON 数组，可编辑/导入扩充）
+README.md
+audio/*.mp3       # 单词发音（50 个）+ 语法题朗读（gq{n}_opts / gq{n}_ans，语法题现在默认走语音合成）
 img/wrong*.webp   # 答错时随机弹的表情（5 张）
 img/right*.webp   # 答对时随机弹的表情（4 张）
 ```
 
 ## 发音
 
-优先播放 `audio/<单词>.mp3`，任何浏览器都能放。没有音频时退回浏览器 `speechSynthesis`；两者都不可用时在卡片下方给出提示。
+优先播放 `audio/<单词>.mp3`，任何浏览器都能放；没有音频时退回浏览器 `speechSynthesis`；两者都不可用时在卡片下方给出提示。新词库的绝大多数词没有对应音频文件，会自动走语音合成朗读。
 
-新增单词时要补音频并按单词命名：
+## 语法题库（每天自动换题、不再重复）
 
-```bash
-python -m edge_tts --voice en-US-AriaNeural --rate=-10% --text "word." --write-media audio/word.mp3
+语法题存在独立的 `grammar.js` 里，页面会自动按「错题优先 → 新题其次 → 语法点轮换」抽取每天的题目，不再每天重复同一批题。
+
+### 抽取规则
+
+1. **优先抽错题** —— 答错的题第二天优先再次出现；
+2. **其次抽没做过的新题**；
+3. **每天覆盖 2~3 个不同语法点**（最多 3 个，避免单点刷屏）；
+4. **同一语法点尽量不连续两天重复**；
+5. **某语法点连续答对 3 次以上** → 降低该点出现频率。
+
+学习进度（做过的题 / 错题 / 每个语法点的连续答对次数 / 最近出现的语法点）都记在 `localStorage["wordForest"].grammar` 里。
+
+### 语法题 JSON 导入格式
+
+每道题一个对象，字段如下（`answer` 是正确选项的**下标**，从 0 开始）：
+
+```json
+{
+  "id": "past-simple-7",
+  "grammarPoint": "一般过去时",
+  "difficulty": 1,
+  "question": "She ___ a letter to me last week.",
+  "options": ["writes", "wrote"],
+  "answer": 1,
+  "analysis": "last week 是过去时间，用一般过去时；write 的过去式是 wrote。",
+  "answerText": "She wrote a letter to me last week."
+}
 ```
 
-语法题的两段音频：`audio/gq{n}_opts.mp3`（读两个选项）、`audio/gq{n}_ans.mp3`（读正确句子）。
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `id` | string | 是 | 全局唯一，用于去重与记录进度 |
+| `grammarPoint` | string | 是 | 语法点名称（用于轮换与掌握统计） |
+| `difficulty` | number | 否 | 1 易 / 2 中 / 3 难，默认 1 |
+| `question` | string | 是 | 题干（可含 `___` 填空） |
+| `options` | string[] | 是 | 至少 2 个选项 |
+| `answer` | number | 是 | 正确选项下标（0 起） |
+| `analysis` | string | 是 | 解析，答对后展示 |
+| `answerText` | string | 否 | 完整正确句，用于朗读（缺省用 `options[answer]`） |
 
-## 数据来源
+补题两种方式：**直接编辑 `grammar.js`**（把新题追加进数组）；或在页面「语法小课堂」里点 **导入语法题 JSON**（追加到本地存档，按 `id` 去重）。也可以点 **导出语法题 JSON** 拿到当前题库做模板。
 
-词表（判断"这些词是否属于高中 3500"）参考自
-[KyleBing/english-vocabulary](https://github.com/KyleBing/english-vocabulary)
-（BSD 3-Clause License, Copyright (c) 2022-2026, KyleBing）。
-释义与音标为本项目自行校订。
+### 当前语法点缺口
 
-## 许可
+现有题库偏小（4 个语法点、18 题，仅覆盖最基础时态），为避免胡编大量题目，以下高频考点还没有题目，建议按上面的格式补：
+
+- 过去进行时（was/were doing）
+- 情态动词（can / must / may / should 等）
+- 被动语态（一般现在时 / 一般过去时的被动）
+- 定语从句（who / which / that）
+- 宾语从句 / 名词性从句
+- 状语从句（时间 / 条件 / 原因）
+- 比较级与最高级
+- 主谓一致
+- 非谓语动词（to do / doing / done）
+- 虚拟语气（if 条件句）
+- 介词与固定搭配
+
+## 数据来源与许可
+
+- 高中3500词、大学英语四六级：来自 [KyleBing/english-vocabulary](https://github.com/KyleBing/english-vocabulary)（BSD 3-Clause License，Copyright (c) 2022-2026, KyleBing）。
+- 英语B级：来自 [jytsdsg/blevel](https://github.com/jytsdsg/blevel)（PRETCO-B 单词本），并保留了项目原有的 50 个带发音词。
+- 音标与释义均已清洗整理；音频为项目自带。
 
 仅供学习使用。
