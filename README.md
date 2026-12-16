@@ -71,7 +71,9 @@ img/right*.webp   # 答对时随机弹的表情（4 张）
 
 1. **本地音频** —— 项目自带的 50 个单词优先播放 `audio/<单词>.mp3`（离线可用）；
 2. **浏览器语音合成** —— 其余单词走 `speechSynthesis`，会轮询等待 `voices` 加载、在首次用户交互时解锁，并监听 `onstart/onerror`；
-3. **在线兜底** —— 语音合成不可用、报错或 1.3 秒内没开始播放时，自动改用在线 TTS（单词走有道 `dict.youdao.com/dictvoice`，句子优先百度 `fanyi.baidu.com/gettts`）。
+3. **在线兜底** —— 语音合成不可用、报错或 1.3 秒内没开始播放时，自动改用在线 TTS（单词优先有道 `dict.youdao.com/dictvoice`，句子优先百度 `fanyi.baidu.com/gettts`；两者都会再尝试 Google 翻译 TTS 兜底）。
+
+> 页面 `<head>` 已加 `<meta name="referrer" content="no-referrer">`：百度/Google 的在线 TTS 在收到非本站 Referer 时会拒绝返回音频，这正是语法题句子发音失败的原因；去掉 Referer 后即可正常播放。
 
 每次点击会作废上一次的播放任务（防连点串音）。若三级都失败，会提示检查网络后再点一次。
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>词语森林 · 每日闯关</title><style>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>词语森林 · 每日闯关</title><style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap');
 :root{--ink:#20352e;--muted:#788780;--green:#276b54;--mint:#e5f1e9;--cream:#f8f7f1;--line:#e8e9df;--orange:#e69c56}
 *{box-sizing:border-box}
@@ -260,9 +260,11 @@ function playOnline(txt){
  stopAudio();
  const token=playToken;
  const isSentence=/[\s]/.test(String(txt).trim());
- const providers=isSentence
-  ?['https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(txt)+'&spd=3&source=web','https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(txt)+'&type=2']
-  :['https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(txt)+'&type=2','https://fanyi.baidu.com/gettts?lan=en&text='+encodeURIComponent(txt)+'&spd=3&source=web'];
+ const enc=encodeURIComponent(txt);
+ const baidu='https://fanyi.baidu.com/gettts?lan=en&text='+enc+'&spd=3&source=web';
+ const google='https://translate.google.com/translate_tts?ie=UTF-8&q='+enc+'&tl=en&client=tw-ob';
+ const youdao='https://dict.youdao.com/dictvoice?audio='+enc+'&type=2';
+ const providers=isSentence?[baidu,google,youdao]:[youdao,baidu,google];
  let i=0;
  function attempt(){
   if(token!==playToken)return;
